@@ -49,7 +49,7 @@ DEFAULTS_STATE = {
     "ind_adicional_imp": 5.0,
     "ind_margem_obj": 20.0,
     "ind_usar_full": False,
-    # Regras padrão usadas nas fórmulas
+    # Regras padrão usadas nas fórmulas e no recálculo do histórico
     "cfg_imposto": 4.0,
     "cfg_adicional_imp": 5.0,
     "cfg_ml_premium": 17.0,
@@ -74,6 +74,7 @@ DEFAULTS_STATE = {
     "cfg_tt_ads": 0.0,
     "cfg_tt_desconto": 0.0,
     "cfg_tt_afiliados": 0.0,
+    "cfg_amz_comissao": 12.0,
     "cfg_amz_tarifa_envio": 7.95,
     "cfg_amz_mais_vantagens": True,
     "cfg_amz_vantagens_pix": False,
@@ -120,22 +121,6 @@ def testar_conexao_gsheet():
         return False, f"Falha na conexão: {e}"
 
 
-def parse_ptbr_float(val, default=0.0):
-    if val is None or (isinstance(val, float) and math.isnan(val)):
-        return default
-    if isinstance(val, (int, float)):
-        return float(val)
-    s = str(val).strip().replace("R$", "").replace(" ", "")
-    if "," in s and "." in s:
-        s = s.replace(".", "").replace(",", ".")
-    elif "," in s:
-        s = s.replace(",", ".")
-    try:
-        return float(s)
-    except ValueError:
-        return default
-
-
 def imposto_efetivo(imp_pct, add_pct):
     return imp_pct * (1.0 + add_pct / 100.0)
 
@@ -162,6 +147,52 @@ def calcular_metricas_canal(preco, custo_base, custo_full, imp_ef_pct, com_pct, 
         "extra_val": extra_val,
         "taxa_fixa": taxa_fixa,
     }
+
+
+def recalcular_item_historico(item):
+    """Recalcula os preços de todos os canais a partir do custo, margem e flag FULL do item."""
+    custo_base = float(item.get("custo", 0.0))
+    margem_obj = float(item.get("margem_obj", 20.0))
+    c_full_ml = float(item.get("custo_full", 0.0)) if item.get("usou_full", False) else 0.0
+
+    imp_ef = imposto_efetivo(st.session_state["cfg_imposto"], st.session_state["cfg_adicional_imp"])
+    ml_fixa = float(st.session_state["cfg_ml_taxa_fixa"]) + float(st.session_state["cfg_ml_frete_vendedor"])
+    ml_extras = float(st.session_state["cfg_ml_ads"]) + float(st.session_state["cfg_ml_desconto"]) + float(st.session_state["cfg_ml_afiliados"])
+
+    sh_fixa_tot = float(st.session_state["cfg_sh_taxa_fixa"]) + (0.49 if st.session_state["cfg_sh_devolucao"] else 0.0)
+    sh_extras = (
+        float(st.session_state["cfg_sh_antecipa"])
+        + (2.5 if st.session_state["cfg_sh_eventos"] else 0.0)
+        + float(st.session_state["cfg_sh_ads"])
+        + float(st.session_state["cfg_sh_desconto"])
+        + float(st.session_state["cfg_sh_afiliados"])
+    )
+
+    tt_extras = float(st.session_state["cfg_tt_ads"]) + float(st.session_state["cfg_tt_desconto"]) + float(st.session_state["cfg_tt_afiliados"])
+    if st.session_state["cfg_tt_override"]:
+        p_tt = calcular_preco_alvo(
+            custo_base,
+            float(st.session_state["cfg_tt_fixa_manual"]),
+            imp_ef + float(st.session_state["cfg_tt_comissao_manual"]) + float(st.session_state["cfg_tt_frete_manual"]) + tt_extras,
+            margem_obj,
+        )
+    else:
+        p_tt_try = calcular_preco_alvo(custo_base, 4.0, imp_ef + 10.0 + 6.0 + tt_extras, margem_obj)
+        p_tt = calcular_preco_alvo(custo_base, 6.0, imp_ef + 6.0 + 6.0 + tt_extras, margem_obj) if p_tt_try >= 50.0 else p_tt_try
+
+    amz_extras = (
+        (2.5 if st.session_state["cfg_amz_mais_vantagens"] else 0.0)
+        + (1.5 if st.session_state["cfg_amz_vantagens_pix"] else 0.0)
+        + float(st.session_state["cfg_amz_ads"])
+        + float(st.session_state["cfg_amz_desconto"])
+    )
+
+    item["ml_premium"] = round(calcular_preco_alvo(custo_base + c_full_ml, ml_fixa, imp_ef + float(st.session_state["cfg_ml_premium"]) + ml_extras, margem_obj), 2)
+    item["ml_classico"] = round(calcular_preco_alvo(custo_base + c_full_ml, ml_fixa, imp_ef + float(st.session_state["cfg_ml_classico"]) + ml_extras, margem_obj), 2)
+    item["shopee"] = round(calcular_preco_alvo(custo_base, sh_fixa_tot, imp_ef + float(st.session_state["cfg_sh_comissao"]) + sh_extras, margem_obj), 2)
+    item["tiktok"] = round(p_tt, 2)
+    item["amazon"] = round(calcular_preco_alvo(custo_base, float(st.session_state["cfg_amz_tarifa_envio"]), imp_ef + float(st.session_state["cfg_amz_comissao"]) + amz_extras, margem_obj), 2)
+    return item
 
 
 def ler_relatorio_ml(uploaded_file):
@@ -260,12 +291,12 @@ def calcular_recomendacoes(df, dias_alvo, dias_seg, usar_multiplo, multiplo, pre
 
 
 # ---------------------------------------------------------------------------
-# CSS DINÂMICO (MODO CLARO / ESCURO + INPUTS COMPACTOS)
+# CSS DINÂMICO (MODO CLARO / ESCURO + INPUTS COMPACTOS + DIVISÓRIAS)
 # ---------------------------------------------------------------------------
 dark = st.session_state["app_dark_mode"]
 bg_app = "#0B1120" if dark else "#F1F5F9"
 bg_card = "#111827" if dark else "#FFFFFF"
-border_col = "#1F2937" if dark else "#E2E8F0"
+border_col = "#334155" if dark else "#CBD5E1"
 text_main = "#F8FAFC" if dark else "#0F172A"
 text_muted = "#94A3B8" if dark else "#64748B"
 inp_bg = "#1E293B" if dark else "#FFFFFF"
@@ -282,7 +313,6 @@ st.markdown(
         border-radius: 6px;
         background-color: #111827;
     }}
-    /* Inputs compactos e minimalistas */
     div[data-baseweb="input"] > div,
     div[data-baseweb="select"] > div {{
         min-height: 34px !important;
@@ -327,13 +357,26 @@ st.markdown(
         background-color: #ECFDF5; border: 1px solid #A7F3D0;
         border-radius: 8px; padding: 10px 14px; color: #065F46; font-weight: 600; font-size: 0.86rem;
     }}
+    .v-divider {{
+        width: 1px;
+        background-color: {border_col};
+        height: 100%;
+        min-height: 290px;
+        margin: 0 auto;
+    }}
+    .h-divider {{
+        height: 1px;
+        background-color: {border_col};
+        margin: 24px 0 22px 0;
+        width: 100%;
+    }}
 </style>
 """,
     unsafe_allow_html=True,
 )
 
 # ---------------------------------------------------------------------------
-# SIDEBAR FIXA (MENUS + MODO CLARO/ESCURO + TESTE GOOGLE SHEETS + ADS)
+# SIDEBAR FIXA (MENUS + ADS + MODO CLARO/ESCURO + GOOGLE SHEETS)
 # ---------------------------------------------------------------------------
 ADS_URL = st.secrets.get("ADS_APP_URL", "https://seu-ads-app.streamlit.app")
 
@@ -347,7 +390,6 @@ with st.sidebar:
     with st.expander("Calculadora de Preços", expanded=True):
         for op in [
             "Calc — Precificação Individual",
-            "Calc — Tabela em Massa",
             "Calc — Histórico / Planilha",
         ]:
             if st.button(op.replace("Calc — ", ""), key=f"btn_{op}", use_container_width=True):
@@ -385,9 +427,6 @@ with st.sidebar:
         else:
             st.warning(msg)
 
-    if st.button("Configurações do aplicativo", use_container_width=True):
-        st.session_state["rota_ativa"] = "Configurações do aplicativo"
-
 rota = st.session_state["rota_ativa"]
 
 
@@ -411,7 +450,7 @@ if rota == "Dashboard Geral":
 elif rota == "Calc — Precificação Individual":
     st.title("Precificação Individual")
 
-    # 1. Identificação e Custos Globais (sem painel-box pesado)
+    # 1. Identificação e Custos Globais
     st.markdown("#### Identificação e Custos Globais")
     ci1, ci2 = st.columns([3, 1])
     with ci1:
@@ -435,9 +474,10 @@ elif rota == "Calc — Precificação Individual":
     imp_ef = imposto_efetivo(imp_pct, add_imp_pct)
     st.caption(f"Custo unitário: R$ {custo_base:.2f} | Imposto efetivo: {imp_ef:.2f}%")
 
-    # 2. Regras dos Marketplaces (2x2 minimalista)
+    # 2. Regras dos Marketplaces (com linha vertical e horizontal bem definidas)
     with st.expander("Regras dos marketplaces", expanded=True):
-        r1c1, r1c2 = st.columns(2)
+        # Linha 1: Mercado Livre | Shopee
+        r1c1, r1_sep, r1c2 = st.columns([10, 0.4, 10])
         with r1c1:
             st.markdown("**Mercado Livre**")
             m1, m2 = st.columns(2)
@@ -462,6 +502,9 @@ elif rota == "Calc — Precificação Individual":
             with ma2:
                 ml_afil = st.number_input("Afiliados % ML", 0.0, 30.0, float(st.session_state["cfg_ml_afiliados"]), 0.5, key="ind_ml_afil")
 
+        with r1_sep:
+            st.markdown('<div class="v-divider"></div>', unsafe_allow_html=True)
+
         with r1c2:
             st.markdown("**Shopee**")
             s1, s2 = st.columns(2)
@@ -484,7 +527,11 @@ elif rota == "Calc — Precificação Individual":
             with sa2:
                 sh_afil = st.number_input("Afiliados % Shopee", 0.0, 30.0, float(st.session_state["cfg_sh_afiliados"]), 0.5, key="ind_sh_afil")
 
-        r2c1, r2c2 = st.columns(2)
+        # Separador horizontal entre ML/Shopee e TikTok/Amazon
+        st.markdown('<div class="h-divider"></div>', unsafe_allow_html=True)
+
+        # Linha 2: TikTok Shop | Amazon
+        r2c1, r2_sep, r2c2 = st.columns([10, 0.4, 10])
         with r2c1:
             st.markdown("**TikTok Shop**")
             st.caption("< R$ 50: 10% + R$ 4,00 | ≥ R$ 50: 6% + R$ 6,00 | Frete: 6%")
@@ -506,6 +553,9 @@ elif rota == "Calc — Precificação Individual":
             with ta2:
                 tt_afil = st.number_input("Afiliados % TikTok", 0.0, 30.0, float(st.session_state["cfg_tt_afiliados"]), 0.5, key="ind_tt_afil")
 
+        with r2_sep:
+            st.markdown('<div class="v-divider"></div>', unsafe_allow_html=True)
+
         with r2c2:
             st.markdown("**Amazon**")
             amz_cat = st.selectbox("Categoria", ["Saúde e cuidados pessoais — 12%", "Beleza — 13%", "Casa e cozinha — 15%", "Eletrônicos — 10%"], index=0, key="ind_amz_cat")
@@ -521,7 +571,39 @@ elif rota == "Calc — Precificação Individual":
             amz_ads = st.slider("Ads (%) — Amazon", 0.0, 40.0, float(st.session_state["cfg_amz_ads"]), 0.1, key="ind_amz_ads")
             amz_desc = st.number_input("Desconto % Amazon", 0.0, 50.0, float(st.session_state["cfg_amz_desconto"]), 0.5, key="ind_amz_desc")
 
-    # 3. Cálculos
+    # Sincroniza regras atuais para reutilizar no recálculo do histórico
+    st.session_state["cfg_imposto"] = imp_pct
+    st.session_state["cfg_adicional_imp"] = add_imp_pct
+    st.session_state["cfg_ml_premium"] = ml_prem
+    st.session_state["cfg_ml_classico"] = ml_clas
+    st.session_state["cfg_ml_taxa_fixa"] = ml_fixa
+    st.session_state["cfg_ml_frete_vendedor"] = ml_frete
+    st.session_state["cfg_ml_ads"] = ml_ads
+    st.session_state["cfg_ml_desconto"] = ml_desc
+    st.session_state["cfg_ml_afiliados"] = ml_afil
+    st.session_state["cfg_sh_comissao"] = sh_com
+    st.session_state["cfg_sh_antecipa"] = sh_ant
+    st.session_state["cfg_sh_devolucao"] = sh_dev
+    st.session_state["cfg_sh_eventos"] = sh_evt
+    st.session_state["cfg_sh_taxa_fixa"] = sh_fixa
+    st.session_state["cfg_sh_ads"] = sh_ads
+    st.session_state["cfg_sh_desconto"] = sh_desc
+    st.session_state["cfg_sh_afiliados"] = sh_afil
+    st.session_state["cfg_tt_override"] = tt_override
+    st.session_state["cfg_tt_comissao_manual"] = tt_com_m
+    st.session_state["cfg_tt_fixa_manual"] = tt_fix_m
+    st.session_state["cfg_tt_frete_manual"] = tt_frt_m
+    st.session_state["cfg_tt_ads"] = tt_ads
+    st.session_state["cfg_tt_desconto"] = tt_desc
+    st.session_state["cfg_tt_afiliados"] = tt_afil
+    st.session_state["cfg_amz_comissao"] = amz_com_val
+    st.session_state["cfg_amz_tarifa_envio"] = amz_envio
+    st.session_state["cfg_amz_mais_vantagens"] = amz_mv
+    st.session_state["cfg_amz_vantagens_pix"] = amz_vp
+    st.session_state["cfg_amz_ads"] = amz_ads
+    st.session_state["cfg_amz_desconto"] = amz_desc
+
+    # 3. Cálculos por canal
     c_full_ml = custo_full_ativo if usar_full else 0.0
     ml_extras = ml_ads + ml_desc + ml_afil
     sh_extras = sh_ant + (2.5 if sh_evt else 0.0) + sh_ads + sh_desc + sh_afil
@@ -581,7 +663,9 @@ elif rota == "Calc — Precificação Individual":
                     "data": datetime.now().strftime("%d/%m/%Y %H:%M"),
                     "custo": round(custo_base, 2),
                     "usou_full": usar_full,
+                    "custo_full": round(c_full_ml, 2),
                     "ml_premium": round(resultados_render.get("ML Premium", {"preco": canais_calc["ML Premium"][0]})["preco"], 2),
+                    "ml_classico": round(resultados_render.get("ML Clássico", {"preco": canais_calc["ML Clássico"][0]})["preco"], 2),
                     "shopee": round(resultados_render.get("Shopee", {"preco": canais_calc["Shopee"][0]})["preco"], 2),
                     "tiktok": round(resultados_render.get("TikTok Shop", {"preco": canais_calc["TikTok Shop"][0]})["preco"], 2),
                     "amazon": round(resultados_render.get("Amazon", {"preco": canais_calc["Amazon"][0]})["preco"], 2),
@@ -597,7 +681,7 @@ elif rota == "Calc — Precificação Individual":
             st.session_state["ind_emb"] = 0.0
             st.rerun()
 
-    # 6. Histórico
+    # 6. Histórico rápido na própria tela
     hist = st.session_state["calc_historico"]
     st.markdown(f"#### Histórico ({len(hist)})")
     busca = st.text_input("Pesquisar produto ou SKU", placeholder="Pesquisar produto ou SKU...", label_visibility="collapsed")
@@ -614,43 +698,77 @@ elif rota == "Calc — Precificação Individual":
             st.session_state["calc_historico"] = [i for i in st.session_state["calc_historico"] if i["id"] != x["id"]]
             st.rerun()
 
-elif rota == "Calc — Tabela em Massa":
-    st.title("Importação em Massa")
-    up_massa = st.file_uploader("Subir planilha (.xlsx ou .csv)", type=["xlsx", "csv"])
-    if up_massa is not None:
-        df_in = pd.read_csv(up_massa) if up_massa.name.lower().endswith(".csv") else pd.read_excel(up_massa)
-        df_in.columns = [c.strip() for c in df_in.columns]
-        col_custo = "CMV" if "CMV" in df_in.columns else ("Custo" if "Custo" in df_in.columns else None)
-        if col_custo is None:
-            st.error("A planilha precisa ter coluna CMV ou Custo.")
-        else:
-            imp_ef = imposto_efetivo(st.session_state["cfg_imposto"], st.session_state["cfg_adicional_imp"])
-            base_full = st.session_state["hub_df_skus"].set_index("SKU")["Coleta_Unit"].to_dict()
-            arm_30 = st.session_state["full_arm_dia"] * 30
-            prep_val = st.session_state["full_prep_extra"] if st.session_state["full_prep_ativo"] else 0.0
-            out = []
-            for _, r in df_in.iterrows():
-                sku = str(r.get("SKU", "")).strip()
-                nome = str(r.get("Nome", sku))
-                c_base = parse_ptbr_float(r.get(col_custo, 0.0)) + parse_ptbr_float(r.get("Embalagem", 0.0))
-                c_full = (base_full.get(sku, st.session_state["full_coleta_media"]) + arm_30 + prep_val) if sku else 0.0
-                out.append({
-                    "SKU": sku, "Nome": nome, "Custo Base": round(c_base, 2), "FULL 30d": round(c_full, 2),
-                    "ML Premium": round(calcular_preco_alvo(c_base + c_full, st.session_state["cfg_ml_taxa_fixa"], imp_ef + st.session_state["cfg_ml_premium"], 20.0), 2),
-                    "Shopee": round(calcular_preco_alvo(c_base, st.session_state["cfg_sh_taxa_fixa"], imp_ef + st.session_state["cfg_sh_comissao"], 20.0), 2),
-                })
-            df_out = pd.DataFrame(out)
-            st.dataframe(df_out, use_container_width=True)
-            st.download_button("Exportar CSV", df_out.to_csv(index=False).encode("utf-8-sig"), "precificacao_massa.csv", "text/csv")
-
 elif rota == "Calc — Histórico / Planilha":
     st.title("Histórico / Planilha")
-    if st.session_state["calc_historico"]:
-        df_h = pd.DataFrame(st.session_state["calc_historico"])
-        st.dataframe(df_h, use_container_width=True)
-        st.download_button("Exportar CSV", df_h.to_csv(index=False).encode("utf-8-sig"), "historico.csv", "text/csv")
+    st.caption("Edite Custo (R$) ou Margem (%) diretamente na tabela e clique em **Recalcular** para atualizar todos os canais automaticamente.")
+
+    hist = st.session_state["calc_historico"]
+    if not hist:
+        st.info("Nenhuma simulação salva ainda. Salve itens na **Precificação Individual** para editar e recalcular aqui.")
     else:
-        st.info("Nenhuma simulação salva.")
+        # Ajuste global rápido (opcional)
+        with st.expander("Ajuste rápido em lote (Custo / Margem)", expanded=False):
+            ga1, ga2, ga3 = st.columns(3)
+            with ga1:
+                add_custo = st.number_input("Somar / subtrair no Custo (R$)", value=0.0, step=0.50, format="%.2f")
+            with ga2:
+                nova_margem_global = st.number_input("Definir Margem Global (%)", min_value=0.0, max_value=80.0, value=20.0, step=0.5)
+            with ga3:
+                aplicar_margem = st.checkbox("Aplicar nova margem a todos", value=False)
+            if st.button("Aplicar e Recalcular Todos", type="primary"):
+                novos = []
+                for item in hist:
+                    cop = dict(item)
+                    cop["custo"] = max(0.0, round(float(cop["custo"]) + add_custo, 2))
+                    if aplicar_margem:
+                        cop["margem_obj"] = round(float(nova_margem_global), 1)
+                    novos.append(recalcular_item_historico(cop))
+                st.session_state["calc_historico"] = novos
+                st.success("Todos os itens do histórico foram recalculados.")
+                st.rerun()
+
+        df_h = pd.DataFrame(hist)
+        cols_edit = ["id", "produto", "sku", "custo", "margem_obj", "usou_full", "custo_full", "ml_premium", "ml_classico", "shopee", "tiktok", "amazon", "data"]
+        for c in cols_edit:
+            if c not in df_h.columns:
+                df_h[c] = 0.0
+
+        editado = st.data_editor(
+            df_h[cols_edit],
+            use_container_width=True,
+            disabled=["id", "ml_premium", "ml_classico", "shopee", "tiktok", "amazon", "data"],
+            column_config={
+                "produto": "Produto",
+                "sku": "SKU",
+                "custo": st.column_config.NumberColumn("Custo (R$)", format="R$ %.2f"),
+                "margem_obj": st.column_config.NumberColumn("Margem (%)", format="%.1f%%"),
+                "usou_full": st.column_config.CheckboxColumn("FULL"),
+                "custo_full": st.column_config.NumberColumn("Custo FULL (R$)", format="R$ %.2f"),
+                "ml_premium": st.column_config.NumberColumn("ML Premium", format="R$ %.2f"),
+                "ml_classico": st.column_config.NumberColumn("ML Clássico", format="R$ %.2f"),
+                "shopee": st.column_config.NumberColumn("Shopee", format="R$ %.2f"),
+                "tiktok": st.column_config.NumberColumn("TikTok", format="R$ %.2f"),
+                "amazon": st.column_config.NumberColumn("Amazon", format="R$ %.2f"),
+                "data": "Data",
+            },
+            key="editor_historico_planilha",
+        )
+
+        cb1, cb2 = st.columns([1, 1])
+        with cb1:
+            if st.button("Recalcular Custos e Margens", type="primary", use_container_width=True):
+                recalculados = [recalcular_item_historico(row) for row in editado.to_dict(orient="records")]
+                st.session_state["calc_historico"] = recalculados
+                st.success("Histórico recalculado com sucesso.")
+                st.rerun()
+        with cb2:
+            st.download_button(
+                "Exportar CSV",
+                data=editado.to_csv(index=False).encode("utf-8-sig"),
+                file_name="historico_recalculado.csv",
+                mime="text/csv",
+                use_container_width=True,
+            )
 
 elif rota == "FULL — Importar Relatório .xlsx":
     st.title("Importar Relatório FULL (.xlsx)")
@@ -705,18 +823,3 @@ elif rota == "FULL — Profit Center":
         m = calcular_metricas_canal(float(r["Preco_Venda"]), float(r["CMV"]), c_full, imp_ef, st.session_state["cfg_ml_premium"], st.session_state["cfg_ml_taxa_fixa"])
         rows.append({"SKU": r["SKU"], "Preço": r["Preco_Venda"], "FULL 30d": round(c_full, 2), "Lucro": round(m["lucro"], 2), "Margem %": round(m["margem"], 1)})
     st.dataframe(pd.DataFrame(rows), use_container_width=True)
-
-elif rota == "Configurações do aplicativo":
-    st.title("Configurações do aplicativo")
-    novo_tema = st.toggle("Modo escuro", value=bool(st.session_state["app_dark_mode"]), key="cfg_dark_toggle")
-    if novo_tema != st.session_state["app_dark_mode"]:
-        st.session_state["app_dark_mode"] = novo_tema
-        st.rerun()
-
-    st.divider()
-    st.markdown("**Integração Google Sheets**")
-    st.caption("Esperado em `.streamlit/secrets.toml`: `gcp_service_account` e `GSHEET_ID` (ou `GSHEET_URL`).")
-    if st.button("Testar conexão agora", type="primary"):
-        ok, msg = testar_conexao_gsheet()
-        st.session_state["gsheet_status"] = (ok, msg)
-        (st.success if ok else st.error)(msg)
