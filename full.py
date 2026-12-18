@@ -16,14 +16,14 @@ st.set_page_config(
 # DADOS PADRÃO PARA O SIMULADOR FULL
 # ---------------------------------------------------------------------------
 DEFAULT_SKUS = [
-    {"SKU": "KITBUFFER50R", "Nome": "Kit 50 Mini Lixas Buffer Rosa", "CMV": 9.50, "Preco_Venda": 24.90, "Categoria": "Baixo", "Coleta_Unit": 0.30, "Vol_m3_Unit": 0.0671, "Venda_Dia": 4.2, "Estoque_Full": 12, "Em_Transito": 0},
-    {"SKU": "KITBUFFER100R", "Nome": "Kit 100 Mini Lixas Buffer Rosa", "CMV": 16.00, "Preco_Venda": 39.90, "Categoria": "Baixo", "Coleta_Unit": 0.49, "Vol_m3_Unit": 0.0551, "Venda_Dia": 1.8, "Estoque_Full": 5, "Em_Transito": 0},
-    {"SKU": "KITBUFFER50R2", "Nome": "Lixa Mini Buffer 50 Multicolor", "CMV": 9.20, "Preco_Venda": 24.90, "Categoria": "Baixo", "Coleta_Unit": 0.25, "Vol_m3_Unit": 0.0111, "Venda_Dia": 1.5, "Estoque_Full": 10, "Em_Transito": 0},
-    {"SKU": "DOSADOR-01", "Nome": "Pisseta Frasco Dosador 150ml", "CMV": 7.50, "Preco_Venda": 19.90, "Categoria": "Baixo", "Coleta_Unit": 0.75, "Vol_m3_Unit": 0.0168, "Venda_Dia": 0.4, "Estoque_Full": 8, "Em_Transito": 0},
-    {"SKU": "KITBUFFER60R", "Nome": "Kit 60 Mini Lixas Buffer Rosa", "CMV": 11.00, "Preco_Venda": 28.90, "Categoria": "Baixo", "Coleta_Unit": 0.45, "Vol_m3_Unit": 0.0804, "Venda_Dia": 0.2, "Estoque_Full": 25, "Em_Transito": 0},
-    {"SKU": "KITBUFFER100V", "Nome": "Kit 100 Mini Lixas Buffer Violeta", "CMV": 16.00, "Preco_Venda": 39.90, "Categoria": "Baixo", "Coleta_Unit": 0.48, "Vol_m3_Unit": 0.0323, "Venda_Dia": 0.8, "Estoque_Full": 6, "Em_Transito": 0},
-    {"SKU": "KITBUFFER60R2", "Nome": "60 Mini Lixas Buffer Polidora", "CMV": 11.20, "Preco_Venda": 29.90, "Categoria": "Baixo", "Coleta_Unit": 0.52, "Vol_m3_Unit": 0.0943, "Venda_Dia": 0.6, "Estoque_Full": 10, "Em_Transito": 0},
-    {"SKU": "PREMIUM-59", "Nome": "Kit Buffer Premium / Dosador Premium", "CMV": 20.00, "Preco_Venda": 59.90, "Categoria": "Alto", "Coleta_Unit": 0.45, "Vol_m3_Unit": 0.0500, "Venda_Dia": 0.8, "Estoque_Full": 8, "Em_Transito": 0},
+    {"SKU": "KITBUFFER50R", "Nome": "Kit 50 Mini Lixas Buffer Rosa", "CMV": 9.50, "Preco_Venda": 24.90, "Categoria": "Baixo", "Coleta_Unit": 0.30, "Vol_m3_Unit": 0.0671, "Estoque_Full": 12, "Qtd_Simulada": 20, "Dias_No_Full": 30},
+    {"SKU": "KITBUFFER100R", "Nome": "Kit 100 Mini Lixas Buffer Rosa", "CMV": 16.00, "Preco_Venda": 39.90, "Categoria": "Baixo", "Coleta_Unit": 0.49, "Vol_m3_Unit": 0.0551, "Estoque_Full": 5, "Qtd_Simulada": 20, "Dias_No_Full": 30},
+    {"SKU": "KITBUFFER50R2", "Nome": "Lixa Mini Buffer 50 Multicolor", "CMV": 9.20, "Preco_Venda": 24.90, "Categoria": "Baixo", "Coleta_Unit": 0.25, "Vol_m3_Unit": 0.0111, "Estoque_Full": 10, "Qtd_Simulada": 10, "Dias_No_Full": 30},
+    {"SKU": "DOSADOR-01", "Nome": "Pisseta Frasco Dosador 150ml", "CMV": 7.50, "Preco_Venda": 19.90, "Categoria": "Baixo", "Coleta_Unit": 0.75, "Vol_m3_Unit": 0.0168, "Estoque_Full": 8, "Qtd_Simulada": 10, "Dias_No_Full": 30},
+    {"SKU": "KITBUFFER60R", "Nome": "Kit 60 Mini Lixas Buffer Rosa", "CMV": 11.00, "Preco_Venda": 28.90, "Categoria": "Baixo", "Coleta_Unit": 0.45, "Vol_m3_Unit": 0.0804, "Estoque_Full": 25, "Qtd_Simulada": 0, "Dias_No_Full": 30},
+    {"SKU": "KITBUFFER100V", "Nome": "Kit 100 Mini Lixas Buffer Violeta", "CMV": 16.00, "Preco_Venda": 39.90, "Categoria": "Baixo", "Coleta_Unit": 0.48, "Vol_m3_Unit": 0.0323, "Estoque_Full": 6, "Qtd_Simulada": 10, "Dias_No_Full": 30},
+    {"SKU": "KITBUFFER60R2", "Nome": "60 Mini Lixas Buffer Polidora", "CMV": 11.20, "Preco_Venda": 29.90, "Categoria": "Baixo", "Coleta_Unit": 0.52, "Vol_m3_Unit": 0.0943, "Estoque_Full": 10, "Qtd_Simulada": 10, "Dias_No_Full": 30},
+    {"SKU": "PREMIUM-59", "Nome": "Kit Buffer Premium / Dosador Premium", "CMV": 20.00, "Preco_Venda": 59.90, "Categoria": "Alto", "Coleta_Unit": 0.45, "Vol_m3_Unit": 0.0500, "Estoque_Full": 8, "Qtd_Simulada": 10, "Dias_No_Full": 30},
 ]
 
 DEFAULTS_STATE = {
@@ -226,7 +226,7 @@ def ler_relatorio_ml(uploaded_file):
                 novo = {
                     "SKU": sku, "Nome": titulo or sku, "CMV": 0.0, "Preco_Venda": 29.90,
                     "Categoria": "Baixo", "Coleta_Unit": round(c_unit, 4), "Vol_m3_Unit": round(v_unit, 4),
-                    "Venda_Dia": 1.0, "Estoque_Full": 0, "Em_Transito": 0,
+                    "Estoque_Full": 0, "Qtd_Simulada": 10, "Dias_No_Full": 30,
                 }
                 df_atual = pd.concat([df_atual, pd.DataFrame([novo])], ignore_index=True)
 
@@ -234,49 +234,6 @@ def ler_relatorio_ml(uploaded_file):
     st.session_state["full_coleta_media"] = coleta_media
     st.session_state["hub_df_skus"] = df_atual
     return arm_dia, coleta_media, len(df_atual)
-
-
-def calcular_recomendacoes(df, dias_alvo, dias_seg, usar_multiplo, multiplo, prep_extra):
-    arm_dia = st.session_state["full_arm_dia"]
-    linhas = []
-    for _, r in df.iterrows():
-        venda_dia = max(0.0, float(r["Venda_Dia"]))
-        estoque = max(0, int(r["Estoque_Full"]))
-        transito = max(0, int(r["Em_Transito"]))
-        coleta = float(r["Coleta_Unit"])
-
-        cobertura_dias = round(estoque / venda_dia) if venda_dia > 0 else 999
-        demanda_alvo = venda_dia * (dias_alvo + dias_seg)
-        bruto = max(0.0, demanda_alvo - estoque - transito)
-
-        if cobertura_dias >= 60:
-            qtd_rec, status = 0, "NÃO ENVIAR"
-        else:
-            qtd_rec = int(math.ceil(bruto / multiplo) * multiplo) if (usar_multiplo and multiplo > 1 and bruto > 0) else int(round(bruto))
-            if cobertura_dias <= 5 and qtd_rec > 0:
-                status = "REABASTECER URGENTE"
-            elif venda_dia < 0.6 and qtd_rec > 0:
-                status = "LOTE REDUZIDO"
-            elif qtd_rec > 0:
-                status = "REABASTECER"
-            else:
-                status = "NÃO ENVIAR"
-
-        giro_est = min(dias_alvo, 60) if cobertura_dias < 60 else min(cobertura_dias, 120)
-        custo_full_est = coleta + (arm_dia * giro_est) + prep_extra
-        vol_envio = qtd_rec * float(r["Vol_m3_Unit"])
-
-        linhas.append({
-            "SKU": r["SKU"], "Nome": r["Nome"], "Venda_Dia": venda_dia,
-            "Estoque_Full": estoque, "Cobertura_Dias": cobertura_dias,
-            "Qtd_Recomendada": qtd_rec,
-            "Caixas": int(math.ceil(qtd_rec / multiplo)) if (usar_multiplo and multiplo > 0 and qtd_rec > 0) else 0,
-            "Custo_Full_Est": round(custo_full_est, 2),
-            "Vol_Total_m3": round(vol_envio, 3),
-            "Custo_Total_Lote": round(qtd_rec * custo_full_est, 2),
-            "Status": status,
-        })
-    return pd.DataFrame(linhas)
 
 
 # ---------------------------------------------------------------------------
@@ -341,7 +298,7 @@ st.markdown(
 )
 
 # ---------------------------------------------------------------------------
-# SIDEBAR FIXA (ANÁLISE DE DADOS + CALC + FULL + ADS + SISTEMA)
+# SIDEBAR FIXA
 # ---------------------------------------------------------------------------
 ADS_URL = st.secrets.get("ADS_APP_URL", "https://seu-ads-app.streamlit.app")
 
@@ -406,18 +363,6 @@ if rota == "Análise — Dashboard Geral":
     c4.markdown(f'<div class="kpi-card"><div class="kpi-title">Simulações Salvas</div><div class="kpi-value">{len(st.session_state["calc_historico"])}</div></div>', unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
-    g1, g2 = st.columns(2)
-    with g1:
-        st.markdown("**Custo de coleta por SKU (R$/unid)**")
-        st.bar_chart(df.set_index("SKU")[["Coleta_Unit"]])
-    with g2:
-        st.markdown("**Curva de armazenagem acumulada (R$/unid)**")
-        curva = pd.DataFrame({
-            "Dias": [15, 30, 60, 90],
-            "Armazenagem": [15 * arm_dia, 30 * arm_dia, 60 * arm_dia, 90 * arm_dia],
-        }).set_index("Dias")
-        st.line_chart(curva)
-
     st.markdown("**Base de SKUs FULL (editável)**")
     editado = st.data_editor(df, num_rows="dynamic", use_container_width=True)
     if st.button("Salvar Base FULL", type="primary"):
@@ -425,28 +370,22 @@ if rota == "Análise — Dashboard Geral":
         st.success("Base atualizada.")
 
 elif rota == "Análise — Profit Center":
-    st.title("Profit Center — FULL / FBA")
+    st.title("Profit Center — FULL (Mercado Livre)")
     st.caption("Compara lucro sem FULL vs. com FULL e classifica o que manter, revisar ou retirar do centro de distribuição.")
 
     df = st.session_state["hub_df_skus"].copy()
     prep_val = st.session_state["full_prep_extra"] if st.session_state["full_prep_ativo"] else 0.0
     imp_ef = imposto_efetivo(st.session_state["cfg_imposto"], st.session_state["cfg_adicional_imp"])
 
-    f1, f2, f3 = st.columns(3)
+    f1, f2 = st.columns(2)
     with f1:
         dias_giro = st.slider("Dias de armazenagem considerados", 15, 90, 30, 15)
     with f2:
-        max_cobertura = st.slider("Limite de cobertura p/ retirar (dias)", 30, 120, 60, 10)
-    with f3:
         margem_minima = st.slider("Margem mínima aceitável (%)", 0.0, 35.0, 10.0, 1.0)
 
     rows = []
     for _, r in df.iterrows():
-        venda_dia = max(0.0, float(r["Venda_Dia"]))
-        estoque = max(0, int(r["Estoque_Full"]))
-        cobertura = round(estoque / venda_dia) if venda_dia > 0 else 999
         c_full = float(r["Coleta_Unit"]) + (st.session_state["full_arm_dia"] * dias_giro) + prep_val
-
         m_sem = calcular_metricas_canal(
             float(r["Preco_Venda"]), float(r["CMV"]), 0.0, imp_ef,
             st.session_state["cfg_ml_premium"], st.session_state["cfg_ml_taxa_fixa"],
@@ -456,16 +395,18 @@ elif rota == "Análise — Profit Center":
             st.session_state["cfg_ml_premium"], st.session_state["cfg_ml_taxa_fixa"],
         )
 
-        if m_com["lucro"] < 0 or cobertura >= max_cobertura:
+        if m_com["lucro"] < 0:
             decisao = "Retirar / Evitar"
-        elif m_com["margem"] < margem_minima or cobertura >= (max_cobertura * 0.65):
+        elif m_com["margem"] < margem_minima:
             decisao = "Revisar"
         else:
             decisao = "Manter"
 
         rows.append({
             "SKU": r["SKU"],
-            "Cobertura (d)": cobertura,
+            "Coleta Unit.": round(float(r["Coleta_Unit"]), 2),
+            f"Armaz. ({dias_giro}d)": round(st.session_state["full_arm_dia"] * dias_giro, 2),
+            "Custo FULL": round(c_full, 2),
             "Lucro s/ FULL": round(m_sem["lucro"], 2),
             "Lucro c/ FULL": round(m_com["lucro"], 2),
             "Margem FULL %": round(m_com["margem"], 1),
@@ -478,7 +419,7 @@ elif rota == "Análise — Profit Center":
     n_retirar = int((df_p["Decisão"] == "Retirar / Evitar").sum())
 
     k1, k2, k3 = st.columns(3)
-    k1.markdown(f'<div class="kpi-card"><div class="kpi-title">Manter no FULL/FBA</div><div class="kpi-value">{n_manter}</div></div>', unsafe_allow_html=True)
+    k1.markdown(f'<div class="kpi-card"><div class="kpi-title">Manter no FULL</div><div class="kpi-value">{n_manter}</div></div>', unsafe_allow_html=True)
     k2.markdown(f'<div class="kpi-card"><div class="kpi-title">Revisar</div><div class="kpi-value">{n_revisar}</div></div>', unsafe_allow_html=True)
     k3.markdown(f'<div class="kpi-card"><div class="kpi-title">Retirar / Evitar</div><div class="kpi-value">{n_retirar}</div></div>', unsafe_allow_html=True)
 
@@ -486,10 +427,9 @@ elif rota == "Análise — Profit Center":
     filtro = st.selectbox("Filtrar por decisão", ["Todos", "Manter", "Revisar", "Retirar / Evitar"])
     df_view = df_p if filtro == "Todos" else df_p[df_p["Decisão"] == filtro]
 
-    st.bar_chart(df_p.set_index("SKU")[["Lucro s/ FULL", "Lucro c/ FULL"]])
     st.dataframe(df_view, use_container_width=True)
     st.download_button(
-        "Exportar decisão FULL/FBA (CSV)",
+        "Exportar decisão FULL (CSV)",
         data=df_view.to_csv(index=False).encode("utf-8-sig"),
         file_name="profit_center_full.csv",
         mime="text/csv",
@@ -533,8 +473,8 @@ elif rota == "Calc — Precificação Individual":
                 ml_clas = st.number_input("Comissão Clássico %", 0.0, 40.0, float(st.session_state["cfg_ml_classico"]), 0.5, key="ind_ml_clas")
                 ml_frete = st.number_input("Frete Vendedor (R$)", 0.0, 100.0, float(st.session_state["cfg_ml_frete_vendedor"]), 0.50, key="ind_ml_frete")
 
-            usar_full = st.toggle("Incluir custos do FULL", value=bool(st.session_state["ind_usar_full"]), key="ind_toggle_full")
-            custo_full_ativo = st.number_input("Custo FULL (R$/unid)", 0.0, 50.0, float(st.session_state["full_custo_aplicado"]), 0.05, key="ind_custo_full_val") if usar_full else 0.0
+            usar_full = st.toggle("Incluir custos do FULL (apenas ML)", value=bool(st.session_state["ind_usar_full"]), key="ind_toggle_full")
+            custo_full_ativo = st.number_input("Custo FULL médio (R$/unid)", 0.0, 50.0, float(st.session_state["full_custo_aplicado"]), 0.05, key="ind_custo_full_val") if usar_full else 0.0
 
             ml_ads = st.slider("Ads (%) — ML", 0.0, 40.0, float(st.session_state["cfg_ml_ads"]), 0.1, key="ind_ml_ads")
             st.caption(f"ROAS {(100.0 / ml_ads) if ml_ads > 0 else 0.0:.1f}")
@@ -657,8 +597,17 @@ elif rota == "Calc — Precificação Individual":
     cols = st.columns(3)
     for idx, nome_canal in enumerate(selecionados):
         p_auto, c_full_c, com_c, fixa_c, ext_c = canais_calc[nome_canal]
+        p_breakeven = calcular_preco_alvo(custo_base + c_full_c, fixa_c, imp_ef + com_c + ext_c, 0.0)
         with cols[idx % 3]:
-            st.markdown(f'<div class="result-card"><span class="canal-tag">{nome_canal}</span><div style="font-size:1.25rem;font-weight:700;">R$ {p_auto:.2f}</div>', unsafe_allow_html=True)
+            st.markdown(
+                f'<div class="result-card">'
+                f'<span class="canal-tag">{nome_canal}</span>'
+                f'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">'
+                f'<span style="font-size:1.25rem;font-weight:700;">R$ {p_auto:.2f}</span>'
+                f'<span style="font-size:0.78rem;color:{text_muted};">Break-even: <b>R$ {p_breakeven:.2f}</b></span>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
             p_edit = st.number_input("Editar Preço Final (0 = auto)", min_value=0.0, value=0.0, step=0.50, key=f"edit_{nome_canal}")
             preco_final = p_edit if p_edit > 0 else p_auto
             m = calcular_metricas_canal(preco_final, custo_base, c_full_c, imp_ef, com_c, fixa_c, ext_c)
@@ -791,26 +740,87 @@ elif rota == "FULL — Importar Relatório .xlsx":
     st.dataframe(st.session_state["hub_df_skus"], use_container_width=True)
 
 elif rota == "FULL — Recomendação de Envio":
-    st.title("Recomendação de Envio FULL")
-    df = st.session_state["hub_df_skus"]
-    c1, c2 = st.columns(2)
-    with c1:
-        dias_alvo = st.slider("Dias de Cobertura Alvo", 5, 60, 30, 5)
-        dias_seg = st.slider("Margem de Segurança (dias)", 0, 20, 7, 1)
-        prep_val = st.session_state["full_prep_extra"] if st.session_state["full_prep_ativo"] else 0.0
-        usar_mult = st.toggle("Múltiplos de 10", value=True)
-    with c2:
-        skus_baixo = df[df["Categoria"] == "Baixo"]["SKU"].tolist() or df["SKU"].tolist()
-        sku_baixo = st.selectbox("SKU Ticket Baixo", skus_baixo)
-        r_b = df[df["SKU"] == sku_baixo].iloc[0]
-        custo_b = round(float(r_b["Coleta_Unit"]) + st.session_state["full_arm_dia"] * dias_alvo + prep_val, 2)
-        if st.button(f"Aplicar R$ {custo_b:.2f} na Precificação Individual", type="primary"):
-            st.session_state["full_custo_aplicado"] = custo_b
-            st.session_state["full_sku_aplicado"] = sku_baixo
-            st.success("Custo FULL aplicado.")
-    df_rec = calcular_recomendacoes(df, dias_alvo, dias_seg, usar_mult, 10 if usar_mult else 1, prep_val)
-    st.dataframe(df_rec, use_container_width=True)
-    st.markdown(f'<div class="footer-bar">Total: {int(df_rec["Qtd_Recomendada"].sum())} un | Custo estimado: R$ {df_rec["Custo_Total_Lote"].sum():.2f}</div>', unsafe_allow_html=True)
+    st.title("Simulador de Envio FULL — Coleta + Armazenagem")
+    st.caption("Informe a quantidade e os dias no FULL para cada SKU. Coleta e armazenagem são calculadas separadamente.")
+
+    df = st.session_state["hub_df_skus"].copy()
+    if "Qtd_Simulada" not in df.columns:
+        df["Qtd_Simulada"] = 10
+    if "Dias_No_Full" not in df.columns:
+        df["Dias_No_Full"] = 30
+
+    prep_val = st.session_state["full_prep_extra"] if st.session_state["full_prep_ativo"] else 0.0
+    arm_dia = float(st.session_state["full_arm_dia"])
+
+    edit_sim = st.data_editor(
+        df[["SKU", "Nome", "Coleta_Unit", "Vol_m3_Unit", "Qtd_Simulada", "Dias_No_Full"]],
+        use_container_width=True,
+        disabled=["SKU", "Nome"],
+        column_config={
+            "Coleta_Unit": st.column_config.NumberColumn("Coleta Unit. (R$)", format="R$ %.2f"),
+            "Vol_m3_Unit": st.column_config.NumberColumn("Vol. (m³/un)", format="%.4f"),
+            "Qtd_Simulada": st.column_config.NumberColumn("Qtd Simulada", min_value=0, step=1),
+            "Dias_No_Full": st.column_config.NumberColumn("Dias no FULL", min_value=0, step=5),
+        },
+        key="editor_sim_full",
+    )
+
+    # Atualiza valores editados na base
+    df["Coleta_Unit"] = edit_sim["Coleta_Unit"]
+    df["Vol_m3_Unit"] = edit_sim["Vol_m3_Unit"]
+    df["Qtd_Simulada"] = edit_sim["Qtd_Simulada"]
+    df["Dias_No_Full"] = edit_sim["Dias_No_Full"]
+    st.session_state["hub_df_skus"] = df
+
+    # Calcula separadamente Coleta, Armazenagem e Custo FULL Unitário
+    sim_rows = []
+    for _, r in edit_sim.iterrows():
+        qtd = max(0, int(r["Qtd_Simulada"]))
+        dias = max(0, int(r["Dias_No_Full"]))
+        coleta_u = float(r["Coleta_Unit"])
+        arm_u = arm_dia * dias
+        coleta_lote = qtd * coleta_u
+        arm_lote = qtd * arm_u
+        custo_full_u = coleta_u + arm_u + prep_val
+        sim_rows.append({
+            "SKU": r["SKU"],
+            "Qtd": qtd,
+            "Coleta Lote (R$)": round(coleta_lote, 2),
+            "Armaz. Lote (R$)": round(arm_lote, 2),
+            "Prep Unit. (R$)": round(prep_val, 2),
+            "Custo FULL Unit. (R$)": round(custo_full_u, 2),
+            "Total Lote (R$)": round(qtd * custo_full_u, 2),
+        })
+
+    df_res = pd.DataFrame(sim_rows)
+    total_qtd = int(df_res["Qtd"].sum())
+    total_coleta = float(df_res["Coleta Lote (R$)"].sum())
+    total_arm = float(df_res["Armaz. Lote (R$)"].sum())
+    total_geral = float(df_res["Total Lote (R$)"].sum())
+    custo_medio_u = (total_geral / total_qtd) if total_qtd > 0 else 0.0
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.markdown(f'<div class="kpi-card"><div class="kpi-title">Unidades no Lote</div><div class="kpi-value">{total_qtd}</div></div>', unsafe_allow_html=True)
+    k2.markdown(f'<div class="kpi-card"><div class="kpi-title">Total Coleta</div><div class="kpi-value">R$ {total_coleta:.2f}</div></div>', unsafe_allow_html=True)
+    k3.markdown(f'<div class="kpi-card"><div class="kpi-title">Total Armazenagem</div><div class="kpi-value">R$ {total_arm:.2f}</div></div>', unsafe_allow_html=True)
+    k4.markdown(f'<div class="kpi-card"><div class="kpi-title">Custo Médio FULL / un</div><div class="kpi-value">R$ {custo_medio_u:.2f}</div></div>', unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.dataframe(df_res, use_container_width=True)
+
+    a1, a2 = st.columns(2)
+    with a1:
+        if st.button(f"Aplicar média R$ {custo_medio_u:.2f} na Precificação Individual", type="primary", use_container_width=True):
+            st.session_state["full_custo_aplicado"] = round(custo_medio_u, 2)
+            st.session_state["full_sku_aplicado"] = "Média do Lote"
+            st.success(f"Custo médio FULL (R$ {custo_medio_u:.2f}) enviado para a Precificação Individual.")
+    with a2:
+        sku_sel = st.selectbox("Ou aplicar custo de um SKU específico", df_res["SKU"].tolist(), label_visibility="collapsed")
+        val_sku = float(df_res[df_res["SKU"] == sku_sel]["Custo FULL Unit. (R$)"].iloc[0])
+        if st.button(f"Aplicar {sku_sel} (R$ {val_sku:.2f})", use_container_width=True):
+            st.session_state["full_custo_aplicado"] = round(val_sku, 2)
+            st.session_state["full_sku_aplicado"] = sku_sel
+            st.success(f"Custo de {sku_sel} (R$ {val_sku:.2f}) enviado para a Precificação Individual.")
 
 elif rota == "FULL — Prep Center / Custos Extras":
     st.title("Prep Center / Custos Extras")
