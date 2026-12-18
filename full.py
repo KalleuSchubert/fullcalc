@@ -275,7 +275,7 @@ with col_direita:
         custo_final_alto = custo_base_ancora
 
     # Slider ilustrativo do repasse
-    st.markdown("<strong style="color: #334155;">Redistribuição do Custo Full:</strong>", unsafe_allow_html=True)
+    st.markdown('<strong style="color: #334155;">Redistribuição do Custo Full:</strong>', unsafe_allow_html=True)
     slider_val = st.slider(
         "Ajuste manual de transferência de custo (R$)",
         min_value=0.0, max_value=3.0,
